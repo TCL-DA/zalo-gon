@@ -1,0 +1,54 @@
+name: phat-hanh
+# Day tag v* -> test + build song song tu ma nguon, dat ca hai thi dang goi ZIP len Releases.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        crate: [web/app, rust]
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --manifest-path ${{ matrix.crate }}/Cargo.toml
+
+  build:
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: bash
+        run: |
+          cargo build --release --locked --manifest-path rust/Cargo.toml
+          cargo build --release --locked --manifest-path web/app/Cargo.toml
+      - name: Dong goi
+        shell: pwsh
+        run: ./dong-goi.ps1 -Exe web/app/target/release/thanh-tcl.exe -CauNoi rust/target/release/zalo-gon.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goi
+          path: dist/Thanh-TCL-windows-x64.zip*
+
+  dang:
+    needs: [test, build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: goi
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Thành TCL $GITHUB_REF_NAME" --notes-file docs/ghi-chu-phat-hanh.md

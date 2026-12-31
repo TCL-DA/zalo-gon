@@ -33,7 +33,7 @@ mcp = _Server("otl-zalo", instructions=(
     "Chỉ cuộc trò chuyện có dấu 🤖 (danh sách cho phép) mới đọc được; cuộc khác bị từ chối, đừng tìm cách vòng. "
     "Đọc ẨN từ kho trên máy: không mở cuộc, người kia không thấy 'đã xem'. Hỏi 'có gì mới' thì gọi zalo_tin_moi MỘT lần "
     "thay vì đọc từng cuộc; tìm chữ thì zalo_tim; cần xem ảnh thì zalo_doc(kem_anh=true) rồi Read các file JPG. "
-    "Chỉ zalo_soan_nhap là phải mở cuộc trên màn hình. Trả lời khách nước ngoài theo skill sale-otl; "
+    "Chỉ zalo_soan_nhap là phải mở cuộc trên màn hình. Soạn trả lời khách: "
     "không bịa giá, thông số, ngày giao — chưa rõ thì soạn câu hỏi lại hoặc để chủ máy điền."))
 
 

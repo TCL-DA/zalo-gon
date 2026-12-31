@@ -5,6 +5,7 @@
 //   May quet go phim rat nhanh + Enter: bat o window (truoc Zalo) -> chan Enter (khong gui tin), xoa ky tu da go.
 // Du lieu: BOM_VatTu\SoKho\so_kho_dien.db qua bridge.py -> so_kho.py. Khong ghi file Excel nao cua chu may.
 (function (G) {
+  if (!(G.cfg.duong_dan || {}).so_kho) return;  // chua khai duong_dan.so_kho trong cau-hinh.json -> tat
   var LOAI = { NHAP: 'Nhập kho', XUAT: 'Xuất kho', KIEM_KE: 'Kiểm kê' };
   var SCAN_GAP_MS = 45, SCAN_MIN_LEN = 6;      // may quet: < 45 ms/ky tu; nguoi go tay ~100+ ms
   var ctl = null;                               // bang Kho dang mo (de may quet them vao)

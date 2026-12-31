@@ -1,14 +1,15 @@
 //! Thanh TCL - Zalo Web (chat.zalo.me) trong cua so rieng bang WebView2, cu xu nhu Zalo PC:
 //!   - bam X = an xuong khay (van chay, van nhan tin); bam icon khay = hien lai; "Thoat han" trong menu khay
 //!   - chay 1 ban; mo lan 2 (loi tat) = hien cua so dang chay (mot_ban.rs); `--an`: khoi dong an (Startup)
-//!   - module nap ngay luc tai trang (trang.rs); cac mod con lai + cau noi do nguoi canh (zalo-gon.exe ban web)
-//!     chen qua cong go loi 9334 (chi 127.0.0.1)
+//!   - tu nap DU module luc tai trang (trang.rs), khong can Python; cau noi (nut 🤖, luu cuoc) do zalo-gon.exe
+//!     noi qua cong go loi 9334 (chi 127.0.0.1), app tu bat no (cau_noi.rs)
 //!   - link ngoai mo bang Chrome (ngoai.rs); cua so con cua Zalo (xem anh) mo trong app
 //!   - tai file: hoi "Luu thanh..." (luu_file.rs); so tin chua doc len icon khay/thanh tac vu (khay.rs)
 //!   - anh/video het han tren may chu: tra tu kho Zalo PC cuc bo qua https://otlanh.localhost (kho_cu/)
 //!   - file/anh/video moi: tu luu ve may truoc khi may chu xoa (~14 ngay); file da mat: tim theo MD5 (kho_tep/)
 #![windows_subsystem = "windows"]
 
+mod cau_noi;
 mod chung;
 mod khay;
 mod kho_cu;
@@ -33,7 +34,7 @@ use wry::{NewWindowResponse, WebContext, WebView, WebViewBuilder, WebViewBuilder
 
 pub const TEN: &str = "Thành TCL";
 pub const URL: &str = "https://chat.zalo.me/";
-const CONG_GO_LOI: u16 = 9334;
+const CONG_MAC_DINH: u16 = 9334;
 const TIEN_TO_CHUA_DOC: &str = "otl-so-chua-doc:";
 
 enum Su {
@@ -76,6 +77,7 @@ fn tao_cua_so(vong: &EventLoop<Su>, ico: &Path) -> Result<Window, String> {
 
 fn tao_webview(cs: &Window, ctx: &mut WebContext, dir: &Path, bao: EventLoopProxy<Su>) -> Result<WebView, String> {
     let chu = cs.hwnd();
+    let cong = chung::cong_thu().unwrap_or(CONG_MAC_DINH);
     WebViewBuilder::new_with_web_context(ctx)
         // Tai file: hoi "Luu thanh..." (WebView2 mac dinh luu thang Downloads khong hoi). Huy = khong tai.
         .with_download_started_handler(move |_url, duong_dan| match luu_file::hoi(chu, duong_dan) {
@@ -105,7 +107,7 @@ fn tao_webview(cs: &Window, ctx: &mut WebContext, dir: &Path, bao: EventLoopProx
         .with_url(URL)
         .with_initialization_script(trang::script_nap_ngay(dir))
         .with_additional_browser_args(format!(
-            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={CONG_GO_LOI} --remote-debugging-address=127.0.0.1"
+            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={cong} --remote-debugging-address=127.0.0.1"
         ))
         .with_devtools(true)
         .with_new_window_req_handler(|url, _| {
@@ -148,7 +150,7 @@ fn main() {
     }
     let dir = chung::thu_muc_exe();
     let ico = dir.join("assets").join("zalo.ico");
-    let du_lieu = std::env::var("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|_| dir.clone()).join("ThanhTCL").join("webview2");
+    let du_lieu = std::env::var("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|_| dir.clone()).join(chung::ten_rieng("ThanhTCL")).join("webview2");
 
     let vong = EventLoopBuilder::<Su>::with_user_event().build();
     let (p1, p2, p3, p4) = (vong.create_proxy(), vong.create_proxy(), vong.create_proxy(), vong.create_proxy());
@@ -174,6 +176,7 @@ fn main() {
         hien(&cs);
     }
     ghi_log(if an { "Khoi dong (an)" } else { "Khoi dong" });
+    cau_noi::bat(&dir);
 
     // Anh goc icon khay (de ve dau so de len). Khay hien icon o co icon nho he thong.
     let s_khay = co_icon(SM_CXSMICON);

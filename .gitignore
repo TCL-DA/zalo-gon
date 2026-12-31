@@ -30,3 +30,6 @@ web/kho-anh-cu.txt
 
 # Cau hinh kho tu luu (duong dan rieng cua may)
 web/kho-tu-luu.txt
+
+# Goi phat hanh (dong-goi.ps1)
+dist/

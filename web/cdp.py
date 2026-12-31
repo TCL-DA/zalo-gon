@@ -6,7 +6,7 @@
 import asyncio, json, sys, os, glob, base64, urllib.request
 import websockets
 
-PORT = 9334
+PORT = int(os.environ.get("ZALO_GON_PORT") or 9334)  # bien nay: ban thu chay song song ban that
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 

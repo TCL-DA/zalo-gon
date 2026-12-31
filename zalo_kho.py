@@ -18,7 +18,6 @@ import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NHAN_RIENG = ("<3", "Gia đình")          # lệnh quét nhiều cuộc bỏ qua các nhãn này
-KHO_MAC_DINH = r"E:\Zalo-kho-TCL\ZaloDownloads"
 THU_MUC_ANH_TAM = os.path.join(tempfile.gettempdir(), "zalo-anh")
 KHONG_CUA_SO = 0x08000000                # CREATE_NO_WINDOW: ffmpeg không bật cửa sổ đen
 
@@ -193,14 +192,14 @@ def _doc_dong(ten_file):
 
 
 def kho_luu():
-    """Thư mục app Thành TCL tự lưu tệp/ảnh (dòng 'luu ...' trong kho-tu-luu.txt)."""
-    return next((d[4:].strip() for d in _doc_dong("kho-tu-luu.txt") if d.startswith("luu ")), KHO_MAC_DINH)
+    """Thư mục app Thành TCL tự lưu tệp/ảnh (dòng 'luu ...' trong kho-tu-luu.txt); chưa bật thì ""."""
+    return next((d[4:].strip() for d in _doc_dong("kho-tu-luu.txt") if d.startswith("luu ")), "")
 
 
 def tim_tep(tin):
     """Đường dẫn tệp trong kho theo MD5; chưa có thì None."""
     md5 = tin.get("md5", "")
-    if not re.fullmatch(r"[0-9a-f]{32}", md5):
+    if not kho_luu() or not re.fullmatch(r"[0-9a-f]{32}", md5):
         return None
     ds = [f for f in glob.glob(os.path.join(kho_luu(), "file", md5, "*")) if os.path.isfile(f)]
     return ds[0] if ds else None
@@ -210,7 +209,7 @@ class TimAnh:
     """Tìm ảnh của tin trong các kho trên máy (tên file bắt đầu bằng mã tin). Mỗi thư mục chỉ liệt kê một lần."""
 
     def __init__(self, id_cuoc):
-        goc = [kho_luu()] + [g for g in _doc_dong("kho-anh-cu.txt") if g != kho_luu()]
+        goc = [k for k in [kho_luu()] if k] + [g for g in _doc_dong("kho-anh-cu.txt") if g != kho_luu()]
         self._muc = {}
         for g in reversed(goc):                                  # kho đứng trước ghi sau -> được ưu tiên
             for con in ("richThumb", "Cache", "picture"):        # ảnh nhỏ trước, ảnh gốc ghi đè sau

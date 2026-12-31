@@ -11,6 +11,16 @@ pub fn thu_muc_exe() -> PathBuf {
     std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_else(|| PathBuf::from("."))
 }
 
+/// Ban thu chay song song ban that: dat bien ZALO_GON_PORT (cung bien voi zalo-gon.exe) -> doi cong, mutex, ho so.
+pub fn cong_thu() -> Option<u16> {
+    std::env::var("ZALO_GON_PORT").ok().and_then(|p| p.parse().ok())
+}
+
+/// Ten mutex / su kien / thu muc ho so: ban thu them duoi "_thu".
+pub fn ten_rieng(ten: &str) -> String {
+    if cong_thu().is_some() { format!("{ten}_thu") } else { ten.to_string() }
+}
+
 /// Ghi `thanh-tcl.log` canh exe (qua 256 KB thi xoa lam lai).
 pub fn ghi_log(msg: &str) {
     use std::io::Write;

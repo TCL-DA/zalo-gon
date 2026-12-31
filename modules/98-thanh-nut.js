@@ -48,6 +48,11 @@
       run: function () { G.runHotkey('F1'); } }
   ];
 
+  // Nut nao module khong nap (chua khai Trello / so kho trong cau-hinh.json, ban web khong co ao PC) thi khong hien.
+  var DD = G.cfg.duong_dan || {};
+  var CO = { kho: !!DD.so_kho, trello: !!DD.trello_mcp, 'ao-te': !!G.aoTe, 'ao-carbon': !!G.aoCarbon };
+  BUTTONS = BUTTONS.filter(function (b) { return CO[b.id] !== false; });
+
   G.css('otl-gon-thanh-nut-css',
     'li[data-otl-nut-sep]{width:1px;height:20px;background:var(--otl-line);margin:0 6px;align-self:center;list-style:none}' +
     'li[data-otl-nut] .z--btn--v2{display:flex;align-items:center;justify-content:center}' +

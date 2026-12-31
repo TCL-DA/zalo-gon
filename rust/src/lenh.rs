@@ -1,6 +1,6 @@
 //! Lenh tu trang Zalo (binding __otlGonBridgeSend).
-//! Lam thang: claude_doc_lay, claude_doc_doi, xuat, mo_chrome.
-//! Con lai (trang_thai, trello_*, kho_*, mo_thu_muc) chuyen cho Python `bridge.py --tho`
+//! Lam thang: claude_doc_lay, claude_doc_doi, xuat, mo_chrome, mo_thu_muc (thu muc xuat), trang_thai khi chua khai Trello.
+//! Con lai (trello_*, kho_*) chuyen cho Python `bridge.py --tho`
 //! vi dung chung otl_trello / so_kho voi noi khac - khong viet lai 2 ban.
 
 use crate::he_thong::Gio;
@@ -27,6 +27,12 @@ pub fn xu_ly(method: &str, data: &Value) -> Result<Value, String> {
         "claude_doc_doi" => claude_doc_doi(data),
         "xuat" => xuat(data),
         "mo_chrome" => mo_chrome(data),
+        "mo_thu_muc" if trong_thu_muc_xuat(&chu(&data["duong_dan"])) => mo_thu_muc(&chu(&data["duong_dan"])),
+        "trang_thai" if chu(&cau_hinh()["duong_dan"]["trello_mcp"]).is_empty() => Ok(json!({
+            "trello": false,
+            "trello_loi": "chưa khai duong_dan.trello_mcp (không bắt buộc)",
+            "thu_muc_xuat": thu_muc_xuat().to_string_lossy(),
+        })),
         _ => tho_goi(method, data),
     }
 }
@@ -128,13 +134,34 @@ fn thoat_html(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#x27;")
 }
 
-fn xuat(data: &Value) -> Result<Value, String> {
-    let cfg_tm = chu(&cau_hinh()["xuat"]["thu_muc"]);
-    let folder = if cfg_tm.is_empty() {
+fn thu_muc_xuat() -> PathBuf {
+    let cfg = chu(&cau_hinh()["xuat"]["thu_muc"]);
+    if cfg.is_empty() {
         PathBuf::from(std::env::var("USERPROFILE").unwrap_or_default()).join("Documents").join("Zalo-Xuat")
     } else {
-        PathBuf::from(cfg_tm)
-    };
+        PathBuf::from(cfg)
+    }
+}
+
+/// Duong dan THAT (da giai `..`, lien ket) nam trong thu muc xuat? Khong ton tai = khong.
+fn trong_thu_muc_xuat(dd: &str) -> bool {
+    match (Path::new(dd).canonicalize(), thu_muc_xuat().canonicalize()) {
+        (Ok(d), Ok(goc)) => d.starts_with(goc),
+        _ => false,
+    }
+}
+
+fn mo_thu_muc(dd: &str) -> Result<Value, String> {
+    // raw_arg: explorer tu tach dau phay sau /select, -> phai boc ngoac dung kieu cua no
+    Command::new("explorer.exe")
+        .raw_arg(format!("/select,\"{}\"", dd.replace('"', "")))
+        .spawn()
+        .map_err(|e| format!("Không mở được Explorer: {e}"))?;
+    Ok(json!({ "ok": true }))
+}
+
+fn xuat(data: &Value) -> Result<Value, String> {
+    let folder = thu_muc_xuat();
     std::fs::create_dir_all(&folder).map_err(|e| format!("Không tạo được {}: {e}", folder.display()))?;
     let mut ten = chu(&data["ten"]);
     if ten.is_empty() {

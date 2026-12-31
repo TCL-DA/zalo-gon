@@ -6,7 +6,7 @@
 #   zalo-web.ps1 -Eval "js" -> chay 1 bieu thuc JS (do giao dien)
 param([switch]$ChiMod, [string]$Eval)
 $ErrorActionPreference = 'Stop'
-$port = 9334
+$port = if ($env:ZALO_GON_PORT) { [int]$env:ZALO_GON_PORT } else { 9334 }
 $dir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 function Log($m){ try{ Add-Content (Join-Path $dir 'zalo-web.log') "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m" -Encoding UTF8 }catch{} ; $m }
 

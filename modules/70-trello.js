@@ -2,6 +2,7 @@
 // Bang nhap: loai the -> board/list/nhan/thanh vien mac dinh (cau-hinh.json). "Kiem tra" = chay thu qua
 // otl_trello.tao_the(ghi=False) (luat 4 o, chan tien/NCC). "Tao the" chi bat sau khi kiem tra dat.
 (function (G) {
+  if (!(G.cfg.duong_dan || {}).trello_mcp) return;  // chua khai duong_dan.trello_mcp trong cau-hinh.json -> tat
   var cfg = G.cfg.trello || {};
   var types = cfg.loai || [];
   var fmt = G.fmtTime, field = G.field;
