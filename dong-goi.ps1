@@ -29,5 +29,5 @@ $zip = Join-Path $Ra 'Thanh-TCL-windows-x64.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $goi -DestinationPath $zip
 $ma = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-Set-Content "$zip.sha256" "$ma  Thanh-TCL-windows-x64.zip" -Encoding ascii
+[IO.File]::WriteAllText("$zip.sha256", "$ma  Thanh-TCL-windows-x64.zip`n")   # LF: sha256sum -c khong doc duoc CRLF
 "Da goi $zip ($([math]::Round((Get-Item $zip).Length/1KB)) KB) sha256 $ma"
