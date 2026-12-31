@@ -24,3 +24,9 @@ web/thanh-tcl.exe
 web/WebView2Loader.dll
 web/*.exe
 web/*.dll
+
+# Duong dan kho anh Zalo cuc bo (co ma tai khoan)
+web/kho-anh-cu.txt
+
+# Cau hinh kho tu luu (duong dan rieng cua may)
+web/kho-tu-luu.txt

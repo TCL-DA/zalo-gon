@@ -1,0 +1,6 @@
+# Mau: chep thanh kho-tu-luu.txt canh thanh-tcl.exe, sua duong dan. File that KHONG dua len repo.
+# Tu luu file/anh/video Zalo ve day (may chu Zalo xoa sau ~14 ngay). O con duoi 20 GB thi ngung luu.
+luu D:\Zalo-kho\ZaloDownloads
+# File da mat tren may chu: tim ban trung MD5 trong cac thu muc nay (nhieu dong)
+tim C:\Users\ten\Documents
+tim C:\Users\ten\Downloads

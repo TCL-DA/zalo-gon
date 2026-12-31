@@ -93,6 +93,9 @@
     return svc.getThresholdRanges(11).otherMessages.fromTs === 0;
   }
 
+  // Exe nap module nay NGAY luc tai trang (MODULE_NAP_NGAY) -> thu day (0,2 s) de va truoc dot xoa tin cu
+  // cua Zalo; 10/12/2026 nap cham (nguoi canh, sau vai giay) -> mat tin > 14 ngay khi mo lai app.
+  var NHIP_MS = 200, SO_LAN = 600;  // toi 2 phut
   var lan = 0;
   function thu() {
     lan++;
@@ -104,9 +107,9 @@
       var ok = vaCauHinh(cfg);
       window.__otlTinCu = { ok: ok, dongBo: dongBo, lan: lan, roll_msg: cfg.roll_msg };
       if (!ok) console.error('[otl] 20-tin-cu: va roll_msg khong an');
-      if (dongBo || lan >= 120) return;  // dich vu dong bo co the nap muon hon cau hinh -> thu tiep
+      if (dongBo || lan >= SO_LAN) return;  // dich vu dong bo co the nap muon hon cau hinh -> thu tiep
     }
-    if (lan < 120) setTimeout(thu, 1000);  // trang chua nap xong module -> doi toi 2 phut
+    if (lan < SO_LAN) setTimeout(thu, NHIP_MS);  // trang chua nap xong module -> doi toi 2 phut
     else console.error('[otl] 20-tin-cu: khong thay module cau hinh roll_msg / dong bo');
   }
   thu();
